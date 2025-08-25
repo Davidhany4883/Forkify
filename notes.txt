@@ -1,0 +1,31 @@
+Problem here that when we change in the servings the whole recipe get reloaded 
+so we need to make this changes to be only happened on the desired parts only 
+what we will do: 
+    the concept here that we need to compare new DOM with the Old one
+    after that change in the content and the attributes.
+        1-we use this line "const newDOM = document.createRange().createContextualFragment(newMarkup);"
+        this line used to get the html and change it to a DOM nodes and after that make an array from it 
+        "const newElement = Array.from(newDOM.querySelectorAll('*'))"
+        
+        2-we need to get the old DOM and also get an array form it 
+        "const oldElement = Array.from(this._parentElement.querySelectorAll('*'))"
+        
+        3-start to compare this DOM's with each other 
+        we looped in the newElement to get the ones that in the newElement and oldElement is false 
+        "!newEl.isEqualNode(oldEl)"===> return false when the two nodes not equal 
+        
+        4-then we need to make the textContent for the old equal to the new 
+        "oldEl.textContent = newEl.textContent;"
+        💥here is the problem💥 ===> that when we make this line the content changed but the css removed as 
+                                       textContent override the new content only 
+                                       
+        5-solution for this issue we need to get only the content that will changed 
+        "newEl.firstChild.nodeValue.trim() !== ''"
+        this line use a proberty called nodeValue ==> returns "null" if it made on html 
+                                                      returns with text content if it made on the firstChild in the node
+        so here this condition will get only the values that not equal null and need to changed 
+        
+        6-we need to change in the attributes from the new one to the old 
+        "Array.from(newEl.attributes).forEach(attr => {
+                    oldEl.setAttribute(attr.name, attr.value)
+                })" ===> here this code change the attributes name and value from the new to the old 
